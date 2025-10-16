@@ -1,0 +1,255 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1
+-- Generation Time: Oct 16, 2025 at 07:28 PM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `inventory_db`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `products`
+--
+
+CREATE TABLE `products` (
+  `product_id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `category` varchar(50) NOT NULL,
+  `variants` text DEFAULT NULL,
+  `price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `stock` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `photo` varchar(255) DEFAULT NULL,
+  `supplier_id` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `status` varchar(20) DEFAULT 'active',
+  `is_coffee` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `products`
+--
+
+INSERT INTO `products` (`product_id`, `name`, `category`, `variants`, `price`, `stock`, `photo`, `supplier_id`, `created_at`, `status`, `is_coffee`) VALUES
+(47, 'Caramel Macchiato', 'Coffee', NULL, 200.00, 88, 'INTEGRATE/68e8ab3f8ca94.jpg', 81, '2025-10-10 06:44:15', 'active', 1),
+(48, 'Spanish Latte', 'Coffee', NULL, 200.00, 94, 'INTEGRATE/68e8ac6995a0a.jpg', 81, '2025-10-10 06:49:13', 'active', 1),
+(49, 'Red Velvet', 'Pastries', NULL, 100.00, 49, 'INTEGRATE/68e8e1a563572.jpg', 81, '2025-10-10 10:36:21', 'active', 0),
+(50, 'Matcha Latte', 'Coffee', NULL, 200.00, 96, 'INTEGRATE/68e8e6e71e0a2.jpg', 81, '2025-10-10 10:58:47', 'active', 1),
+(51, 'Spanish Bread', 'Pastries', NULL, 200.00, 100, NULL, 81, '2025-10-15 15:25:44', 'active', 0),
+(53, 'Latte', 'coffee', NULL, 150.00, 9, 'latte.jpg', NULL, '2025-10-16 11:11:17', 'active', 1),
+(56, 'CheeseCake', 'Pastries', NULL, 200.00, 100, 'INTEGRATE/68f1106ea1404.jpg', 81, '2025-10-16 15:34:06', 'active', 0),
+(76, 'Americano', 'Coffee', NULL, 200.00, 99, 'ORDERING/68f11ac675192.jpg', 81, '2025-10-16 16:18:14', 'active', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sales`
+--
+
+CREATE TABLE `sales` (
+  `sale_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `total` decimal(10,2) NOT NULL,
+  `payment_method` enum('Cash','GCash','PayMaya') NOT NULL,
+  `sale_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  `status` enum('pending','completed','cancelled') NOT NULL DEFAULT 'completed'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `sales`
+--
+
+INSERT INTO `sales` (`sale_id`, `user_id`, `total`, `payment_method`, `sale_date`, `status`) VALUES
+(17, 13, 200.00, 'Cash', '2025-10-16 17:01:17', 'completed'),
+(18, 13, 950.00, 'GCash', '2025-10-16 17:01:47', 'completed');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sale_items`
+--
+
+CREATE TABLE `sale_items` (
+  `item_id` int(10) UNSIGNED NOT NULL,
+  `sale_id` int(10) UNSIGNED NOT NULL,
+  `product_id` int(10) UNSIGNED NOT NULL,
+  `quantity` int(10) UNSIGNED NOT NULL,
+  `price` decimal(10,2) NOT NULL,
+  `subtotal` decimal(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `sale_items`
+--
+
+INSERT INTO `sale_items` (`item_id`, `sale_id`, `product_id`, `quantity`, `price`, `subtotal`) VALUES
+(15, 17, 48, 1, 0.00, 200.00),
+(16, 18, 53, 1, 0.00, 150.00),
+(17, 18, 50, 1, 0.00, 200.00),
+(18, 18, 48, 1, 0.00, 200.00),
+(19, 18, 47, 1, 0.00, 200.00),
+(20, 18, 76, 1, 0.00, 200.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `suppliers`
+--
+
+CREATE TABLE `suppliers` (
+  `supplier_id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `contact_person` varchar(50) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `suppliers`
+--
+
+INSERT INTO `suppliers` (`supplier_id`, `name`, `contact_person`, `email`, `created_at`) VALUES
+(81, 'Joshua Beans', '09064023740', 'joshuaramos051205@gmail.com', '2025-09-12 16:46:06');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `role` enum('customer','staff','admin') DEFAULT 'customer',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `address` varchar(255) DEFAULT NULL,
+  `contact_number` varchar(20) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`user_id`, `username`, `password`, `name`, `role`, `created_at`, `address`, `contact_number`, `email`) VALUES
+(3, 'juvie', '$2y$10$j/dpeQ6Tz4MGbK7PQWdXNeFIIOD2OdgeXZyHL2P8fl8.SPrTqkI9.', 'juvie', 'customer', '2025-09-12 11:43:48', 'Valenzuela City', '09064028365', 'juviecampos0939@gmail.com'),
+(4, 'joshua', '$2y$10$ZOIFQrz8PuQrUErNFNjPPuSN/.M2liT22LD8g0tT9.VfIqUZz///C', 'joshua', 'customer', '2025-09-12 11:46:31', 'Valenzuela City', '09064028365', 'joshuaramos051205@gmail.com'),
+(5, 'qupal', '$2y$10$EiP0abgdxBl1.C4.qxY.Ou98AO8LZvPRUh6XpbKUwe3uexU2kkn1.', 'Mark Joshua Lancero', 'admin', '2025-09-12 11:49:49', NULL, NULL, NULL),
+(6, 'cha', '$2y$10$RXSGz3oqXO.2y6p2DzPgmeK49SIxy5YgWVBNPH8hkFNQqE7QV83u2', 'Joshua', 'admin', '2025-09-12 16:45:46', NULL, NULL, NULL),
+(7, 'elvie', '$2y$10$iTzeUSbPiihyficyn7IsoOrk6xd5XBCjCo15B1jJZ01L5hMFsQ8se', 'Elvie Campos', 'customer', '2025-10-06 11:39:11', 'Valenzuela City', '09064028365', 'elviecampos@gmail.com'),
+(8, 'junior', '$2y$10$.D.INTl1NvxIkx6DZg.9Fe4EsK73QLLdqHfDP9nQD/iGe8KUVRSPG', 'Elvie Campos', 'admin', '2025-10-06 12:25:20', NULL, NULL, NULL),
+(9, 'irene', '$2y$10$xlM6oeDZUY5ogUXX9g2Bu.IPpoxa7VjlloUkq8oFmgICOQw/I0odW', 'sdsadsadsad', 'admin', '2025-10-09 13:08:16', NULL, NULL, NULL),
+(11, 'zia', '$2y$10$C8dmcKg6XJZ0mPZMW/Vp5.uTJNI1sMLl1uz2JbhR4srIqQ6JUzCui', '', 'customer', '2025-10-09 14:33:18', 'Valenzuela City', '', 'juviecampos0939@gmail.com'),
+(12, 'Zia zia', '$2y$10$YfC81WBuulGQ..SSXQcfDe.T0DqM9oRen1E9LJod3y8mY2kteVpPO', '', 'customer', '2025-10-09 14:36:29', 'Valenzuela City', '', 'jrcampos@gmail.com'),
+(13, 'jr', '$2y$10$Dm0b8KOKvLsph2LN1J0/uu5dy5LDDTLRSmM1w7pX8W31OeDZWBft6', 'Junior', 'admin', '2025-10-09 18:13:57', NULL, NULL, NULL);
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `products`
+--
+ALTER TABLE `products`
+  ADD PRIMARY KEY (`product_id`),
+  ADD KEY `supplier_id` (`supplier_id`);
+
+--
+-- Indexes for table `sales`
+--
+ALTER TABLE `sales`
+  ADD PRIMARY KEY (`sale_id`);
+
+--
+-- Indexes for table `sale_items`
+--
+ALTER TABLE `sale_items`
+  ADD PRIMARY KEY (`item_id`),
+  ADD KEY `sale_id` (`sale_id`),
+  ADD KEY `product_id` (`product_id`);
+
+--
+-- Indexes for table `suppliers`
+--
+ALTER TABLE `suppliers`
+  ADD PRIMARY KEY (`supplier_id`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `username` (`username`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `products`
+--
+ALTER TABLE `products`
+  MODIFY `product_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
+
+--
+-- AUTO_INCREMENT for table `sales`
+--
+ALTER TABLE `sales`
+  MODIFY `sale_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+
+--
+-- AUTO_INCREMENT for table `sale_items`
+--
+ALTER TABLE `sale_items`
+  MODIFY `item_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+
+--
+-- AUTO_INCREMENT for table `suppliers`
+--
+ALTER TABLE `suppliers`
+  MODIFY `supplier_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=82;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `products`
+--
+ALTER TABLE `products`
+  ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `sale_items`
+--
+ALTER TABLE `sale_items`
+  ADD CONSTRAINT `sale_items_ibfk_1` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`sale_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `sale_items_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
